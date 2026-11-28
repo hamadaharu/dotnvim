@@ -7,6 +7,7 @@ return {
   },
   {
     "hasansujon786/super-kanban.nvim",
+    enabled = false,
     dependencies = {
       "folke/snacks.nvim",
     },
@@ -16,6 +17,11 @@ return {
     },
     config = function()
       require("super-kanban").setup({
+        note_popup = {
+          win_options = {
+            wrap = true,
+          },
+        },
         markdown = {
           notes_dir = "./tasks/",
           list_heading = "h2",
@@ -31,6 +37,29 @@ return {
           ["J"] = "move_down",
           ["K"] = "move_up",
           ["L"] = "move_right",
+        },
+        card = {
+          width = 0, -- ikut lebar list / auto
+          height = 2, -- ramping; naikkan ke 3 jika terasa terlalu sempit
+          border = "none",
+          win_options = {
+            wrap = true,
+            linebreak = true,
+            scrolloff = 0,
+          },
+        },
+        list = {
+          width = 34,
+          height = 0.94,
+          border = { "", "", "", "", "", "─", "", "" }, -- pemisah tipis di bawah saja
+          win_options = {},
+        },
+        board = {
+          width = 0,
+          height = vim.o.lines - 1,
+          border = "none",
+          padding = { top = 0, left = 1 },
+          win_options = {},
         }
       })
     end,
