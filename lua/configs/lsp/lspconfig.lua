@@ -95,36 +95,44 @@ vim.api.nvim_create_user_command("LspEnable", function(opts)
     servers_list = vim.deepcopy(local_servers)
   end
 
-  local exists = false
-  for _, v in ipairs(servers_list) do
-    if v == lsp_name then
-      exists = true
+  local found_index = nil
+  for i, v in ipairs(servers_list) do
+    if type(v) == "table" and v[1] == lsp_name then
+      found_index = i
+      break
+    elseif type(v) == "string" and v == lsp_name then
+      found_index = i
       break
     end
   end
 
-  if not exists then
-    table.insert(servers_list, lsp_name)
-    local content = "return {\n"
-    for _, name in ipairs(servers_list) do
-      content = content .. '  "' .. name .. '",\n'
-    end
-    content = content .. "}\n"
-    
-    local f = io.open(path, "w")
-    if f then
-      f:write(content)
-      f:close()
-      package.loaded["configs.lsp.local_servers"] = nil
-      vim.notify("Enabled and added " .. lsp_name .. " to local_servers.lua!", vim.log.levels.INFO)
-      
-      package.loaded["configs.lsp.lsplist"] = nil
-      pcall(require, "configs.lsp.lsplist")
-    else
-      vim.notify("Could not write to local_servers.lua", vim.log.levels.ERROR)
-    end
+  if found_index then
+    servers_list[found_index] = lsp_name
   else
-    vim.notify(lsp_name .. " is already enabled.", vim.log.levels.WARN)
+    table.insert(servers_list, lsp_name)
+  end
+
+  local content = "return {\n"
+  for _, item in ipairs(servers_list) do
+    if type(item) == "table" then
+      content = content .. '  {"' .. tostring(item[1]) .. '", ' .. tostring(item[2]) .. "},\n"
+    else
+      content = content .. '  "' .. tostring(item) .. '",\n'
+    end
+  end
+  content = content .. "}\n"
+  
+  local f = io.open(path, "w")
+  if f then
+    f:write(content)
+    f:close()
+    package.loaded["configs.lsp.local_servers"] = nil
+    vim.notify("Enabled " .. lsp_name .. " in local_servers.lua!", vim.log.levels.INFO)
+    
+    package.loaded["configs.lsp.lsplist"] = nil
+    pcall(require, "configs.lsp.lsplist")
+  else
+    vim.notify("Could not write to local_servers.lua", vim.log.levels.ERROR)
   end
 end, {
   nargs = 1,
@@ -155,7 +163,8 @@ vim.api.nvim_create_user_command("LspDisable", function(opts)
   local new_list = {}
   local found = false
   for _, v in ipairs(local_servers) do
-    if v == lsp_name then
+    local name = type(v) == "table" and v[1] or v
+    if name == lsp_name then
       found = true
     else
       table.insert(new_list, v)
@@ -164,8 +173,12 @@ vim.api.nvim_create_user_command("LspDisable", function(opts)
 
   if found then
     local content = "return {\n"
-    for _, name in ipairs(new_list) do
-      content = content .. '  "' .. name .. '",\n'
+    for _, item in ipairs(new_list) do
+      if type(item) == "table" then
+        content = content .. '  {"' .. tostring(item[1]) .. '", ' .. tostring(item[2]) .. "},\n"
+      else
+        content = content .. '  "' .. tostring(item) .. '",\n'
+      end
     end
     content = content .. "}\n"
     
@@ -188,9 +201,17 @@ end, {
     package.loaded["configs.lsp.local_servers"] = nil
     local ok, local_servers = pcall(require, "configs.lsp.local_servers")
     if ok and type(local_servers) == "table" then
+      local list = {}
+      for _, v in ipairs(local_servers) do
+        if type(v) == "string" then
+          table.insert(list, v)
+        elseif type(v) == "table" and v[1] then
+          table.insert(list, v[1])
+        end
+      end
       return vim.tbl_filter(function(val)
         return val:match("^" .. vim.pesc(ArgLead))
-      end, local_servers)
+      end, list)
     end
     return {}
   end,

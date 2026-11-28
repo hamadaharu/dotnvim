@@ -30,7 +30,6 @@ local servers_config = {
         filetypes = { "css", "less" },
     },
     tailwindcss = {
-        autostart = false,
         filetypes = { "html", "php", "blade", "htmlhugo", "astro" },
         settings = {
             tailwindCSS = {
@@ -134,13 +133,26 @@ if not ok then
     servers = {}
 end
 
-for _, lsp_name in ipairs(servers) do
+for _, item in ipairs(servers) do
+    local lsp_name, autostart_val
+    
+    if type(item) == "table" then
+        lsp_name = item[1]
+        autostart_val = item[2]
+    else
+        lsp_name = item
+    end
+
     -- Default
     local config = servers_config[lsp_name] or {}
 
     config.capabilities = config.capabilities or capabilities
     config.flags = config.flags or {}
     config.flags.debounce_text_changes = config.flags.debounce_text_changes or 300
+
+    if autostart_val ~= nil then
+        config.autostart = autostart_val
+    end
 
     vim.lsp.config[lsp_name] = config
 
