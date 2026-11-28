@@ -1,21 +1,17 @@
 return {
   "fedepujol/move.nvim",
-  event = "VeryLazy",
+  keys = {
+    -- Normal
+    { "<A-j>", mode = "n", "<cmd>MoveLine(1)<CR>",  desc = "Move line down" },
+    { "<A-k>", mode = "n", "<cmd>MoveLine(-1)<CR>", desc = "Move line up" },
+    -- Insert
+    { "<A-j>", mode = "i", "<Esc><cmd>MoveLine(1)<CR>",  desc = "Move line down" },
+    { "<A-k>", mode = "i", "<Esc><cmd>MoveLine(-1)<CR>", desc = "Move line up" },
+    -- Visual
+    { "<A-j>", mode = "v", "<cmd>MoveBlock(1)<CR>",  desc = "Move block down" },
+    { "<A-k>", mode = "v", "<cmd>MoveBlock(-1)<CR>", desc = "Move block up" },
+  },
   config = function()
     require("move").setup({})
-
-    local opts = { noremap = true, silent = true }
-    vim.keymap.set({ "n", "i" }, "<A-j>", "<esc>:MoveLine(1)<CR>", opts)
-    vim.keymap.set({ "n", "i" }, "<A-k>", "<esc>:MoveLine(-1)<CR>", opts)
-    -- vim.keymap.set({ "n", "i"}, "<A-h>", "<esc>:MoveHChar(-1)<CR>", opts)
-    -- vim.keymap.set({ "n", "i"}, "<A-l>", "<esc>:MoveHChar(1)<CR>", opts)
-    -- vim.keymap.set("n", "<leader>wf", ":MoveWord(1)<CR>", opts)
-    -- vim.keymap.set("n", "<leader>wb", ":MoveWord(-1)<CR>", opts)
-
-    -- Visual mode
-    vim.keymap.set("v", "<A-j>", ":MoveBlock(1)<CR>", opts)
-    vim.keymap.set("v", "<A-k>", ":MoveBlock(-1)<CR>", opts)
-    -- vim.keymap.set("v", "<A-h>", ":MoveHBlock(-1)<CR>", opts)
-    -- vim.keymap.set("v", "<A-l>", ":MoveHBlock(1)<CR>", opts)
   end,
 }
