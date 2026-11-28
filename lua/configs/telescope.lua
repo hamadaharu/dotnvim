@@ -103,58 +103,71 @@ require("telescope").setup({
 -- UI
 local sethl = vim.api.nvim_set_hl
 
-local diffc = vim.api.nvim_get_hl(0, { name = "DiffChange" })
-local normal = vim.api.nvim_get_hl(0, { name = "Normal" })
-local nfloat = vim.api.nvim_get_hl(0, { name = "NormalFloat" })
-local pmenu = vim.api.nvim_get_hl(0, { name = "PmenuSbar" })
+local function hl(name)
+  return vim.api.nvim_get_hl(0, { name = name, link = false })
+end
 
-local bg1 = diffc.bg
-local bg2 = nfloat.bg
-local bg3 = pmenu.bg
-local bg4 = "#201f34"
-local fg = diffc.fg
 
-local r1 = vim.api.nvim_get_hl(0, { name = "rainbow2" }).fg
-local r2 = vim.api.nvim_get_hl(0, { name = "rainbow4" }).fg
-local r3 = vim.api.nvim_get_hl(0, { name = "rainbow5" }).fg
+local function apply_hl()
+  local diffc  = hl("DiffChange")
+  local normal = hl("Normal")
+  local nfloat = hl("NormalFloat")
+  local pmenu  = hl("PmenuSbar")
 
--- Prompt
-sethl(0, "TelescopePromptBorder", {
-  bg = bg1,
-  fg = bg1,
-})
+  local bg1 = diffc.bg
+  local bg2 = nfloat.bg
+  local bg3 = pmenu.bg
+  local bg4 = "#201f34"
+  local fg = diffc.fg
 
-sethl(0, "TelescopePromptNormal", {
-  bg = bg1,
-  fg = fg,
-})
+  local r1 = (hl("rainbow2").fg) or normal.fg
+  local r2 = (hl("rainbow4").fg) or normal.fg
+  local r3 = (hl("rainbow5").fg) or normal.fg
 
-sethl(0, 'TelescopePromptTitle', {
-  fg = r2,
-  bg = bg3,
-})
+  -- Prompt
+  sethl(0, "TelescopePromptBorder", {
+    bg = bg1,
+    fg = bg1,
+  })
 
--- Results
-sethl(0, "TelescopeResultsBorder", {
-  bg = bg1,
-  fg = bg1,
-})
+  sethl(0, "TelescopePromptNormal", {
+    bg = bg1,
+    fg = fg,
+  })
 
-sethl(0, "TelescopeResultsNormal", {
-  bg = bg1,
-})
+  sethl(0, 'TelescopePromptTitle', {
+    fg = r2,
+    bg = bg3,
+  })
 
-sethl(0, 'TelescopeResultsTitle', {
-  fg = r1,
-  bg = bg3,
-})
+  -- Results
+  sethl(0, "TelescopeResultsBorder", {
+    bg = bg1,
+    fg = bg1,
+  })
 
--- Preview
-sethl(0, "TelescopePreviewBorder", {
-  bg = bg2,
-  fg = bg2,
-})
+  sethl(0, "TelescopeResultsNormal", {
+    bg = bg1,
+  })
 
-sethl(0, "TelescopePreviewNormal", {
-  bg = bg2,
+  sethl(0, 'TelescopeResultsTitle', {
+    fg = r1,
+    bg = bg3,
+  })
+
+  -- Preview
+  sethl(0, "TelescopePreviewBorder", {
+    bg = bg2,
+    fg = bg2,
+  })
+
+  sethl(0, "TelescopePreviewNormal", {
+    bg = bg2,
+  })
+end
+
+apply_hl()
+
+vim.api.nvim_create_autocmd("ColorScheme", {
+  callback = apply_hl 
 })
