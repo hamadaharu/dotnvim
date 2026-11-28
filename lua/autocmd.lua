@@ -7,6 +7,7 @@ vim.cmd([[autocmd FileType html hi! link htmlTagName @tag.builtin]])
 vim.cmd([[autocmd FileType html hi! link htmlArg @tag.attribute]])
 vim.cmd([[autocmd FileType html hi! link htmlHugoFunction @function.builtin]])
 
+-- Smart Enter mapping for htmlhugo: auto-indent between tags
 local html_hugo_group = vim.api.nvim_create_augroup("HtmlHugoMapping", { clear = true })
 
 vim.api.nvim_create_autocmd("FileType", {
@@ -29,12 +30,13 @@ vim.api.nvim_create_autocmd("FileType", {
   end
 })
 
+-- Map 'jj' to exit terminal mode, excluding lazygit and yazi buffers
 vim.api.nvim_create_autocmd("TermOpen", {
   pattern = "*",
   callback = function()
     local name = vim.api.nvim_buf_get_name(0)
     -- If it's NOT a lazygit buffer, map 'jj' locally to escape terminal mode
-    if not name:match("lazygit") then
+    if not name:match("lazygit") and not name:match("yazi") then
       vim.keymap.set("t", "jj", "<C-\\><C-n>", { buffer = true, silent = true })
     end
   end,

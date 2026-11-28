@@ -1,60 +1,108 @@
 local o = vim.opt
 
-o.showmatch = true          -- show matching
-o.ignorecase = true         -- case insensitive
-o.mouse = "v"               -- middle-click paste with
-o.hlsearch = true           -- highlight search
+-- =============================================================
+-- Search
+-- =============================================================
+o.showmatch = true          -- highlight matching brackets
+o.ignorecase = true         -- case-insensitive search
+o.hlsearch = true           -- highlight search results
 o.incsearch = true          -- incremental search
-o.tabstop = 4               -- number of columns occupied by a tab
-o.softtabstop = 4           -- see multiple spaces as tabstops so <BS> do>
-o.expandtab = true          -- converts tabs to white space
-o.shiftwidth = 4            -- width for autoinden:s
-o.autoindent = true         -- indent a new line the same amount as the l>
-o.smartindent = true
-o.number = true             -- add line numbers
-o.relativenumber = true     -- relative number on
-o.wildmode = "full"         -- Comand Auto COmplete Listing
-o.mouse = "a"               -- mouse click
-o.clipboard = "unnamedplus" -- systen clipboard
-o.linebreak = true          -- Break Words by Words
-o.breakindent = true        -- Space Indention
-o.cursorline = true         -- Cursor Line
+o.wildmode = "full"         -- command-line autocomplete mode
 
-o.ttyfast = true            -- speed up scrolling
-o.sidescroll = 1            -- enable side scrolling
-o.so = 999                  -- cursor on center
-o.splitbelow = true         -- Split on bellow
-o.splitright = true         -- Split on right
-o.exrc = true               -- Source dir config
--- o.nowrap = true
+-- =============================================================
+-- Mouse & clipboard
+-- =============================================================
+o.mouse = "a"               -- enable mouse in all modes
+o.clipboard = "unnamedplus" -- use the system clipboard
+
+-- =============================================================
+-- Indentation
+-- =============================================================
+o.tabstop = 4               -- width of a tab
+o.softtabstop = 4           -- tab counts as 4 spaces on <BS>
+o.expandtab = true          -- tabs become spaces
+o.shiftwidth = 4            -- autoindent width
+o.autoindent = true         -- new lines copy the previous indent
+o.smartindent = true        -- syntax-aware indentation
+
+-- =============================================================
+-- Appearance
+-- =============================================================
+o.number = true             -- absolute line numbers
+o.relativenumber = true     -- relative line numbers
+o.cursorline = true         -- highlight the cursor line
+o.signcolumn = "yes"        -- always show sign column (avoids shifting)
+o.laststatus = 3            -- single global statusline
+o.linebreak = true          -- wrap at word boundaries
+o.breakindent = true        -- wrapped lines keep indentation
+
+-- =============================================================
+-- Scrolling & splits
+-- =============================================================
+o.ttyfast = true            -- faster scrolling
+o.sidescroll = 1            -- horizontal scroll by 1 column
+o.so = 999                  -- keep cursor centered
+o.splitbelow = true         -- horizontal splits below
+o.splitright = true         -- vertical splits to the right
+
+-- =============================================================
+-- Folding
+-- =============================================================
 o.foldlevel = 20
 -- o.foldmethod = "expr"
 -- o.foldexpr = "nvim_treesitter#foldexpr()"
 
+-- =============================================================
+-- Files & undo
+-- =============================================================
+o.exrc = true               -- source local .nvimrc / .exrc
+o.autowriteall = true       -- auto save
+
+-- Persistent undo: history is written to disk, so `:earlier`
+-- still works after a crash or file conflict.
+local undodir = vim.fn.stdpath("state") .. "/undo"
+vim.fn.mkdir(undodir, "p")
+o.undodir = undodir
+o.undofile = true
+
+-- Backups disabled (some servers have issues with backup files, #649).
+-- Trade-off: the previous file is not copied automatically on overwrite.
+o.backup = false
+o.writebackup = false
+
+-- Optional: put swap in tmpfs so it vanishes on reboot.
+-- vim.opt.directory = "/tmp"
+
+-- =============================================================
+-- Performance & diagnostics
+-- =============================================================
+o.updatetime = 300          -- default 4000ms is too slow for LSP
+vim.loader.enable()         -- bytecode loader (must run early)
+
+-- =============================================================
+-- Session
+-- =============================================================
+o.sessionoptions = "buffers,curdir,folds,globals,tabpages,winsize,winpos"
+
+-- =============================================================
+-- Disable netrw (usually replaced by oil.nvim / neo-tree)
+-- =============================================================
 vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1
 
--- Some servers have issues with backup files, see #649
-vim.opt.backup = false
-vim.opt.writebackup = false
-
--- Having longer updatetime (default is 4000 ms = 4s) leads to noticeable
--- delays and poor user experience
-vim.opt.updatetime = 300
-
--- Always show the signcolumn, otherwise it would shift the text each time
--- diagnostics appeared/became resolved
-vim.opt.signcolumn = "yes"
-
-o.laststatus = 3 -- just one status line pls
-
--- Better Session
-o.sessionoptions = "buffers,curdir,folds,globals,tabpages,winsize,winpos"
-
--- enable loader
-vim.loader.enable()
-
+-- =============================================================
+-- Filetype
+-- =============================================================
 vim.cmd([[filetype plugin indent on]])
-vim.cmd([[filetype plugin on]])
-vim.cmd([[autocmd FileType php setlocal autoindent]])
-vim.cmd([[autocmd FileType javascriptreact setlocal tabstop=2 softtabstop=2 shiftwidth=2 expandtab]])
+
+local ft_group = vim.api.nvim_create_augroup("UserFileType", { clear = true })
+vim.api.nvim_create_autocmd("FileType", {
+  group = ft_group,
+  pattern = "php",
+  command = "setlocal autoindent",
+})
+vim.api.nvim_create_autocmd("FileType", {
+  group = ft_group,
+  pattern = "javascriptreact",
+  command = "setlocal tabstop=2 softtabstop=2 shiftwidth=2 expandtab",
+})

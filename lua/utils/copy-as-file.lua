@@ -58,15 +58,28 @@ local function copy_to_clipboard_as_file(text, label)
   f:write(text)
   f:close()
 
-  -- 2. Use PowerShell to copy the file itself to clipboard
-  local win_path = filename:gsub("/", "\\")
-  local cmd = string.format('powershell -NoProfile -Command "Set-Clipboard -Path \'%s\'"', win_path)
-  
-  local success = os.execute(cmd)
-  if success == 0 or success == true then
+  -- 2. Use OS-specific approach
+  local sysname = vim.uv.os_uname().sysname
+  local success = false
+
+  if sysname:find("Windows", 1, true) then
+    local win_path = filename:gsub("/", "\\")
+    local cmd = string.format('powershell -NoProfile -Command "Set-Clipboard -Path \'%s\'"', win_path)
+    success = (os.execute(cmd) == 0)
+  elseif sysname == "Linux" then
+    -- Ensure xclip is installed: `sudo apt install xclip`
+    local cmd = string.format("xclip -selection clipboard < '%s'", filename)
+    success = (os.execute(cmd) == 0)
+  else
+    -- Fallback for macOS or unknown: use Neovim system clipboard register
+    vim.fn.setreg('+', text)
+    success = true
+  end
+
+  if success then
     vim.notify("Copied as virtual file: nvim-context_" .. label .. ".txt", vim.log.levels.INFO)
   else
-    vim.notify("Failed to copy file to clipboard.", vim.log.levels.ERROR)
+    vim.notify("Failed to copy to clipboard.", vim.log.levels.ERROR)
   end
 end
 
