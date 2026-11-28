@@ -1,5 +1,6 @@
 return {
 	"romgrk/barbar.nvim",
+    enabled = false,
 	lazy = true,
 	dependencies = {
 		"lewis6991/gitsigns.nvim",
@@ -149,8 +150,8 @@ return {
 
 		-- vim.cmd("NvimTreeClose")
 
-		local map = vim.keymap.set
 		local opts = { noremap = true, silent = true }
+        local map = vim.keymap.set
 
 		-- Move to previous/next
 		map("n", "<A-,>", "<Cmd>BufferPrevious<CR>", opts)
