@@ -1,5 +1,3 @@
-local omniroute_models = require("configs.omniroute_models")
-
 return {
     "olimorris/codecompanion.nvim",
     cmd = {
@@ -20,7 +18,11 @@ return {
         "ravitemer/codecompanion-history.nvim"
     },
     config = function()
+        local omniroute_models = require("configs.omniroute_models")
         require("codecompanion").setup({
+            opts = {
+                language = "Indonesian or English",
+            },
             extensions = {
                 history = {
                     enabled = true,
@@ -109,6 +111,8 @@ return {
                                 model = {
                                     default = "gemini-3.5-flash-lite",
                                     choices = {
+                                        "gemini-flash-latest",
+                                        "gemini-flash-lite-latest",
                                         "gemini-3.6-flash",
                                         "gemini-3.5-flash",
                                         "gemini-3.5-flash-lite",
