@@ -1,6 +1,10 @@
 return {
   "Jezda1337/nvim-html-css",
-  ft = { "html", "css" },
+  ft = { 
+    "html", "css",
+    "htmldjango", "typescriptreact", "javascriptreact",
+    "erb", "svelte", "vue", "blade", "php", "templ", "astro",
+  },
   dependencies = {
     "nvim-treesitter/nvim-treesitter",
   },
