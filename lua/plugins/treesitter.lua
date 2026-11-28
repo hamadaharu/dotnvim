@@ -7,7 +7,8 @@ return {
   init = function()
     local disabled_indent_ft = {
       cs = true,
-      csharp = true
+      csharp = true,
+      org = true
     }
 
     vim.api.nvim_create_autocmd('FileType', {
