@@ -1,5 +1,6 @@
 return {
-	"uga-rosa/ccc.nvim",
+	"hamadaharu/ccc.nvim",
+    branch = "feature/0x-hex-picker",
 	event = {
 		"InsertEnter",
 		"BufNewFile",
