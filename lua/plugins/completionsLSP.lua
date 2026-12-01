@@ -53,7 +53,18 @@ return {
   -- Conform
   {
     'stevearc/conform.nvim',
-    event = {"InsertEnter", "BufReadPre", "BufNewFile"},
+    event = "BufWritePre",
+    cmd = { "ConformInfo" },
+    keys = {
+      {
+        "<leader>l",
+        function()
+          require("conform").format({ async = true, stop_after_first = true })
+        end,
+        mode = { "n", "v" },
+        desc = "Format file or range (in visual mode)",
+      },
+    },
     config = function()
       require("configs.conform")
     end
@@ -78,7 +89,7 @@ return {
   -- -------
   {
     "L3MON4D3/LuaSnip",
-    event = {"BufReadPre", "InsertEnter"},
+    event = "InsertEnter",
     dependencies = {
       {'rafamadriz/friendly-snippets'},
     },
