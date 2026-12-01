@@ -30,14 +30,21 @@ return {
     -- dependencies = { 'nvim-treesitter/nvim-treesitter', 'echasnovski/mini.nvim' }, -- if you use the mini.nvim suite
     -- dependencies = { 'nvim-treesitter/nvim-treesitter', 'echasnovski/mini.icons' }, -- if you use standalone mini plugins
     dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-tree/nvim-web-devicons' }, -- if you prefer nvim-web-devicons
-    config = function()
-      require('render-markdown').setup({
+    init = function()
+      -- plugin/render-markdown.lua calls setup(vim.g.render_markdown_config) and
+      -- attaches before lazy.nvim runs `config`, so set this early to avoid
+      -- double setup() and premature loading of nvim-cmp.
+      vim.g.render_markdown_config = {
         file_types = { "markdown", "codecompanion" },
         render_modes = true, -- Render in ALL modes
         sign = {
           enabled = false, -- Turn off in the status column
         },
-      })
+        completions = {
+          lsp = { enabled = true },
+        },
+      }
     end,
+    config = function() end,
   }
 }
