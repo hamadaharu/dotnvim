@@ -13,7 +13,7 @@ return {
   -- Colorer
   -- "norcalli/nvim-colorizer.lua",
 
-  "tpope/vim-surround",
+  { "tpope/vim-surround", event = "VeryLazy" },
 
   -- "mfussenegger/nvim-treehopper",
 

@@ -25,6 +25,28 @@ return {
     {
         'nvim-mini/mini.files',
         version = false,
+        keys = {
+            { "<leader>n", function() require("mini.files").open() end, desc = "Mini Files Open" },
+            { "<leader>m", function() require("mini.files").open(vim.api.nvim_buf_get_name(0)) end, desc = "Mini Files Open Current Buffer" },
+            { "<leader>fx", telescope_find_dirs_to_minifiles, desc = "Telescope To MiniFiles" },
+        },
+        init = function()
+            vim.api.nvim_create_autocmd("BufEnter", {
+                group = vim.api.nvim_create_augroup("MiniFilesLazyDir", { clear = true }),
+                callback = function(args)
+                    local path = vim.api.nvim_buf_get_name(args.buf)
+                    if path ~= "" and vim.fn.isdirectory(path) == 1 then
+                        vim.api.nvim_del_augroup_by_name("MiniFilesLazyDir")
+                        require("lazy").load({ plugins = { "mini.files" } })
+                        vim.schedule(function()
+                            if vim.api.nvim_buf_is_valid(args.buf) then
+                                require("mini.files").open(path)
+                            end
+                        end)
+                    end
+                end,
+            })
+        end,
         config = function()
             require("configs.minifiles_git")
             require('mini.files').setup(
@@ -98,14 +120,6 @@ return {
                         width_preview = 25,
                     },
                 })
-            local map = vim.keymap.set
-
-            map("n", "<leader>n", "<CMD>lua MiniFiles.open()<CR>", { desc = "Mini Files Open" })
-            map("n", "<leader>m", function()
-                require('mini.files').open(vim.api.nvim_buf_get_name(0))
-            end, { desc = "Mini Files Open Current Buffer" })
-            map("n", "<leader>fx", telescope_find_dirs_to_minifiles, { desc = "Telescope To MiniFiles" })
-
             -- Autocmd open renamed files
             vim.api.nvim_create_autocmd('User', {
                 pattern = 'MiniFilesActionRename',
@@ -145,23 +159,30 @@ return {
     {
         'nvim-mini/mini.bufremove',
         version = '*',
-        config = function()
-            local bufremove = require('mini.bufremove')
-            local map = vim.keymap.set
-            map("n", "<M-c>", function()
-                bufremove.delete(0, false)
-            end, { desc = "Delete Buffer" })
-            map("n", "<C-q>", function()
-                local buf = vim.api.nvim_get_current_buf()
-                if vim.wo.winfixbuf then
-                    vim.cmd('close')
-                else
-                    bufremove.delete(buf, false)
-                    if vim.fn.winnr('$') > 1 then
+        keys = {
+            {
+                "<M-c>",
+                function()
+                    require('mini.bufremove').delete(0, false)
+                end,
+                desc = "Delete Buffer",
+            },
+            {
+                "<C-q>",
+                function()
+                    local buf = vim.api.nvim_get_current_buf()
+                    if vim.wo.winfixbuf then
                         vim.cmd('close')
+                    else
+                        require('mini.bufremove').delete(buf, false)
+                        if vim.fn.winnr('$') > 1 then
+                            vim.cmd('close')
+                        end
                     end
-                end
-            end, { desc = "Delete Buffer and Close Window" })
-        end
+                end,
+                desc = "Delete Buffer and Close Window",
+            },
+        },
+        config = function() end
     },
 }

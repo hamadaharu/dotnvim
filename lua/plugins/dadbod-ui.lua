@@ -9,6 +9,7 @@ return {
     'DBUIToggle',
     'DBUIAddConnection',
     'DBUIFindBuffer',
+    'DBSelect',
   },
   keys = {
     { "<F8>", "<CMD>DBUIToggle<CR>", mode = { "n" }, desc = "DBUI Toggle" },
@@ -23,7 +24,8 @@ return {
     -- Your DBUI configuration
     vim.g.db_ui_use_nerd_fonts = 1
     vim.g.db_ui_execute_on_save = 0
-    
+  end,
+  config = function()
     -- Load custom Telescope connection picker
     require("utils.db-select")
   end,
