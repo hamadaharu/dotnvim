@@ -60,6 +60,7 @@
   "rasi.vim": { "branch": "main", "commit": "7ce90590d007a7d15fc292313565e04a2ba57182" },
   "readtime.nvim": { "branch": "main", "commit": "de74823acc6b9e30b1292746ff75699b4996abaa" },
   "render-markdown": { "branch": "main", "commit": "640a3ec6d538bad17c328be373c7cad0293d9589" },
+  "rest.nvim": { "branch": "main", "commit": "714d5512aaec5565d55652480c16c26f8d95645d" },
   "smart-splits.nvim": { "branch": "master", "commit": "5e92431aa7f5e618c2f6825f682df6d94f6e0a02" },
   "snacks.nvim": { "branch": "main", "commit": "882c996cf28183f4d63640de0b4c02ec886d01f2" },
   "sqls.nvim": { "branch": "main", "commit": "45e2ea8a684a9a194e8adbde77a02e7ac77f6d4e" },
