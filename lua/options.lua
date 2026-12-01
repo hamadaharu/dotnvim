@@ -82,7 +82,7 @@ vim.loader.enable()         -- bytecode loader (must run early)
 -- =============================================================
 -- Session
 -- =============================================================
-o.sessionoptions = "buffers,curdir,folds,globals,tabpages,winsize,winpos"
+o.sessionoptions = "buffers,curdir,globals,tabpages,winsize,winpos"
 
 -- =============================================================
 -- Disable netrw (usually replaced by oil.nvim / neo-tree)

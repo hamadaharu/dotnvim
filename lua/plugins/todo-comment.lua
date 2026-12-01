@@ -1,6 +1,6 @@
 return {
 	"folke/todo-comments.nvim",
-	event = { "BufReadPost", "BufNewFile" },
+	event = "VeryLazy",
 	dependencies = { "nvim-lua/plenary.nvim" },
 	keys = {
 		{ "<leader>fc", ":TodoTelescope<cr>", desc = "Todo Coment Telescope" },
